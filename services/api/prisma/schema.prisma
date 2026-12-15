@@ -87,3 +87,16 @@ model ReceiptItem {
   unitPrice  Float
   totalPrice Float
 }
+
+// Spec 022: waitlist signups copied from the Tally form. Only what the
+// waitlist needs: the email, and which ad brought the person (no IP, no name).
+model WaitlistSignup {
+  id              String   @id @default(uuid())
+  email           String   @unique
+  tallyResponseId String   @unique
+  utmSource       String?
+  utmMedium       String?
+  utmContent      String?
+  submittedAt     DateTime
+  createdAt       DateTime @default(now())
+}
