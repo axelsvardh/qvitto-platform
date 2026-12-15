@@ -5,13 +5,35 @@ const prisma = new PrismaClient();
 
 const MATCH_WINDOW_MS = 5 * 60 * 1000;
 
+// The match is already saved when this runs, so a failed push must not fail
+// the webhook: the provider would retry, see a duplicate and stop (spec 021).
 async function notifyMatch(transaction) {
-  const user = await prisma.user.findUnique({ where: { id: transaction.userId } });
-  await sendPushNotification(
-    user?.pushToken,
-    "Nytt kvitto mottaget",
-    `${transaction.merchant} – ${transaction.amount.toFixed(2)} ${transaction.currency}`
-  );
+  try {
+    const user = await prisma.user.findUnique({ where: { id: transaction.userId } });
+    await sendPushNotification(
+      user?.pushToken,
+      "Nytt kvitto mottaget",
+      `${transaction.merchant} – ${transaction.amount.toFixed(2)} ${transaction.currency}`
+    );
+  } catch (err) {
+    console.error(`Push for transaction ${transaction.id} failed: ${err.message}`);
+  }
+}
+
+// Attaches a receipt to a transaction only if neither side was matched in the
+// meantime. Returns false when another request got there first (spec 021).
+async function attach(receiptId, transactionId) {
+  try {
+    const { count } = await prisma.receipt.updateMany({
+      where: { id: receiptId, transactionId: null },
+      data: { transactionId },
+    });
+    return count === 1;
+  } catch (err) {
+    // The transaction already has a receipt (transactionId is unique).
+    if (err.code === "P2002") return false;
+    throw err;
+  }
 }
 
 // An ambiguous fallback (0 or >1 candidates) is treated as no match — a wrong
@@ -47,10 +69,7 @@ export async function attemptMatchForReceipt(receipt) {
 
   if (!transaction) return null;
 
-  await prisma.receipt.update({
-    where: { id: receipt.id },
-    data: { transactionId: transaction.id },
-  });
+  if (!(await attach(receipt.id, transaction.id))) return null;
 
   await notifyMatch(transaction);
 
@@ -84,10 +103,7 @@ export async function attemptMatchForTransaction(transaction) {
 
   if (!receipt) return null;
 
-  await prisma.receipt.update({
-    where: { id: receipt.id },
-    data: { transactionId: transaction.id },
-  });
+  if (!(await attach(receipt.id, transaction.id))) return null;
 
   await notifyMatch(transaction);
 
