@@ -83,7 +83,8 @@ export const handleStripeWebhook = async (req, res) => {
         data: {
           userId,
           merchant: merchant || "Unknown (Stripe)",
-          amount: paymentIntent.amount / 100,
+          // Stripe amounts are already in minor units (öre).
+          amountOre: paymentIntent.amount,
           currency: paymentIntent.currency.toUpperCase(),
           timestamp: new Date(paymentIntent.created * 1000),
           paymentReferenceId: paymentIntent.id,

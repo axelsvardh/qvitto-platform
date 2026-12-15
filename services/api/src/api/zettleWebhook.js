@@ -1,4 +1,5 @@
 import { PrismaClient } from "@prisma/client";
+import { withKronor } from "../utils/money.js";
 
 const prisma = new PrismaClient();
 
@@ -47,14 +48,15 @@ export const handleZettleWebhook = async (req, res) => {
         data: {
           userId: testUserId,
           merchant: `Zettle store ${organizationUuid.slice(0, 8)}`,
-          amount: amount / 100,
+          // Zettle amounts are already in minor units (öre).
+          amountOre: amount,
           currency: currency.toUpperCase(),
           timestamp: new Date(eventTimestamp),
           paymentReferenceId: purchaseUuid,
           receipt: {
             create: {
-              total: amount / 100,
-              vat: vatAmount / 100,
+              totalOre: amount,
+              vatOre: vatAmount,
               source: `Zettle (org: ${organizationUuid})`,
               merchant: `Zettle store ${organizationUuid.slice(0, 8)}`,
               currency: currency.toUpperCase(),
@@ -67,8 +69,8 @@ export const handleZettleWebhook = async (req, res) => {
                 create: (products || []).map((p) => ({
                   itemName: p.name,
                   quantity: p.quantity,
-                  unitPrice: p.unitPrice / 100,
-                  totalPrice: (p.quantity * p.unitPrice) / 100,
+                  unitPriceOre: p.unitPrice,
+                  totalPriceOre: p.quantity * p.unitPrice,
                 })),
               },
             },
@@ -86,7 +88,7 @@ export const handleZettleWebhook = async (req, res) => {
       throw err;
     }
 
-    res.status(201).json({ received: true, transaction: tx });
+    res.status(201).json({ received: true, transaction: withKronor(tx) });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
