@@ -80,14 +80,19 @@ jobs:
         working-directory: apps/customer
         env:
           EXPO_PUBLIC_API_URL: ${{ vars.STAGING_API_URL }}
-          EXPO_BASE_URL: /${{ github.event.repository.name }}
+          # Spec 018: the landing page is the site's front page; the app moves to /app.
+          EXPO_BASE_URL: /${{ github.event.repository.name }}/app
+        run: npx expo export --platform web --output-dir dist
+      - name: Put the landing page and the app together
         run: |
-          npx expo export --platform web --output-dir dist
-          # One-page app: let every deep link load index.html.
-          cp dist/index.html dist/404.html
+          node apps/web/build.mjs site
+          cp -r apps/customer/dist site/app
+          # One-page app: GitHub Pages only reads a 404.html at the root, so
+          # unknown paths load the app, which handles its own deep links.
+          cp site/app/index.html site/404.html
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: apps/customer/dist
+          path: site
       - id: deploy
         uses: actions/deploy-pages@v5
