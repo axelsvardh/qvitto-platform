@@ -15,6 +15,7 @@ import { createSetupIntent, confirmCardLink } from "./api/cards.js";
 import { createLocation, chargeReader } from "./api/braintreeCharge.js";
 import { createTestPayment } from "./api/devPayments.js";
 import { assertRequiredEnv } from "./config.js";
+import { handleTallyWebhook } from "./api/waitlist.js";
 
 // Builds the Express app with every route. server.js listens on it; tests
 // import it directly.
@@ -28,7 +29,8 @@ export function createApp() {
   app.use((req, res, next) => {
     if (
       req.originalUrl === "/api/psp/stripe/webhook" ||
-      req.originalUrl === "/api/psp/braintree/webhook"
+      req.originalUrl === "/api/psp/braintree/webhook" ||
+      req.originalUrl === "/api/waitlist/tally"
     ) {
       return next();
     }
@@ -82,6 +84,10 @@ export function createApp() {
     requireApiKey("BRAINTREE_CHARGE_API_KEY"),
     chargeReader
   );
+
+  // Public on purpose (spec 022): Tally calls it, and the signature check
+  // inside is the authentication. Needs the raw body for that check.
+  app.post("/api/waitlist/tally", express.raw({ type: "application/json" }), handleTallyWebhook);
 
   app.post("/api/push-token", authenticateToken, savePushToken);
 
