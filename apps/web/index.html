@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qvitto – alla dina kvitton på ett ställe</title>
+<meta name="description" content="Qvitto samlar kvitton från näthandeln, Kivra och butiker på ett ställe, automatiskt. Ställ dig på väntelistan.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="./">QVITTO</a>
+    <nav class="site mono" aria-label="Huvudmeny">
+      <a href="#sa-funkar-det">Så funkar det</a>
+      <a href="#fragor">Frågor</a>
+      <a class="cta" href="#vantelista">Gå med i kön</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="wrap hero">
+  <div class="hero-copy">
+    <div class="mono eyebrow">Tidig åtkomst · Väntelista öppen</div>
+    <h1 class="display">Alla dina kvitton. Utan att lyfta ett finger.</h1>
+    <p class="lead">Qvitto samlar kvitton från näthandeln, Kivra och butiker på ett ställe – automatiskt. Inget att fota, inget kort att visa i kassan.</p>
+
+    <div id="vantelista" class="signup">
+      <!-- Spec 018: the waitlist form is a Tally embed. Tally forwards this page's
+           ?utm_* parameters to the form's hidden fields by itself. -->
+      <iframe data-tally-src="https://tally.so/embed/{{TALLY_FORM_ID}}?alignLeft=1&amp;hideTitle=1&amp;transparentBackground=1&amp;dynamicHeight=1"
+        loading="lazy" width="100%" height="160" frameborder="0" marginheight="0" marginwidth="0"
+        title="Väntelista: anmäl dig med e-post"></iframe>
+      <noscript><p><a href="https://tally.so/r/{{TALLY_FORM_ID}}">Öppna anmälningsformuläret</a></p></noscript>
+    </div>
+    <p class="consent">När du anmäler dig sparar vi din e-postadress för att höra av oss när Qvitto går att testa. Läs mer i vår <a href="integritet.html">integritetspolicy</a>.</p>
+    <div class="mono fineprint">Gratis · Ingen spam · Avregistrera när du vill</div>
+  </div>
+
+  <div class="phone" aria-label="Exempel på hur appen ser ut">
+    <div class="card">
+      <div class="card-head"><span class="display" style="font-size:22px">Kvitton</span><span class="mono fineprint">December</span></div>
+      <div class="card-alert"><span>Öppet köp går ut om 3 dagar</span><span class="mono">JACKA</span></div>
+      <div class="row"><div><strong>Klädbutik online</strong><small class="mono">Via mejl · Order 4821</small></div><div class="amount">1 299 kr</div></div>
+      <div class="row"><div><strong>Elektronikkedja</strong><small class="mono">Garanti · 2 år kvar</small></div><div class="amount">4 490 kr</div></div>
+      <div class="row"><div><strong>Matbutik</strong><small class="mono">Från Kivra</small></div><div class="amount">612 kr</div></div>
+      <div class="row"><div><strong>Kaféet på hörnet</strong><small class="mono">Från butiken</small></div><div class="amount">86 kr</div></div>
+      <div class="card-foot mono">Exempel · Butiker och belopp är påhittade</div>
+    </div>
+  </div>
+</section>
+
+<section id="sa-funkar-det" class="band">
+  <div class="wrap pad">
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="mono eyebrow">Så funkar det</div>
+      <h2 class="display">Sätt upp det en gång. Sen kommer kvittona av sig själva.</h2>
+    </div>
+    <div class="steps">
+      <div class="step"><div class="n">01</div><h3>Få din egen Qvitto-adress</h3><p>Du får en personlig adress, till exempel namn@in.qvitto.se. Den är bara din.</p></div>
+      <div class="step"><div class="n">02</div><h3>Låt mejlen skicka vidare</h3><p>Ett filter i Gmail eller Outlook skickar kvitton och orderbekräftelser vidare automatiskt. Vi guidar dig, det tar två minuter.</p></div>
+      <div class="step"><div class="n">03</div><h3>Resten sköter sig</h3><p>Kvitton från näthandeln, Kivra och anslutna butiker hamnar på samma ställe, sorterade och sökbara.</p></div>
+    </div>
+    <div class="tags mono"><span>Inget att fota</span><span>Inget kort i kassan</span><span>Vi läser aldrig din inkorg</span></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap pad">
+    <h2 class="display">Mer än en låda för kvitton.</h2>
+    <div class="features">
+      <div class="feature"><h3>Returbevakning</h3><p>Notis innan öppet köp går ut, så du hinner skicka tillbaka.</p></div>
+      <div class="feature"><h3>Garantier på ett ställe</h3><p>Se vad som fortfarande har garanti och hitta kvittot direkt när något går sönder.</p></div>
+      <div class="feature"><h3>Sök på vara</h3><p>Hitta kvittot genom att söka på det du köpte, inte bara på butiken.</p></div>
+      <div class="feature"><h3>Klart för försäkringen</h3><p>Samla underlaget för en skadeanmälan med några tryck.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="fragor" style="border-top:2px solid var(--ink)">
+  <div class="wrap pad faq-wrap">
+    <h2 class="display">Frågor</h2>
+    <div class="faq">
+      <div><h3>Läser ni min mejl?</h3><p>Nej. Vi ser bara de mejl som ditt filter skickar vidare till din Qvitto-adress. Resten av inkorgen når aldrig oss.</p></div>
+      <div><h3>Måste jag sluta använda Kivra?</h3><p>Nej. Qvitto samlar kvitton från fler källor, Kivra inräknat.</p></div>
+      <div><h3>Funkar det med jobbmejlen?</h3><p>Vissa jobbmejl stoppar vidarebefordran. Då kan du skicka vidare enskilda kvitton för hand.</p></div>
+      <div><h3>Vad kostar det?</h3><p>Gratis för alla på väntelistan under testperioden. Vi berättar vad Qvitto kommer att kosta innan något kostar pengar, och du väljer själv om du vill fortsätta.</p></div>
+      <div><h3>Vad gör ni med min e-postadress?</h3><p>Vi använder den bara för att höra av oss om Qvitto, och du kan be oss radera den när som helst. Allt står i <a href="integritet.html">integritetspolicyn</a>.</p></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="site">
+  <div class="wrap big">
+    <h2 class="display">Sluta leta efter kvitton.</h2>
+    <a class="mono" href="#vantelista">Ställ mig i kön</a>
+  </div>
+  <div class="wrap bottom mono">
+    <span>Qvitto · Stockholm</span><a href="integritet.html">Integritetspolicy</a>
+  </div>
+</footer>
+
+<script async src="https://tally.so/widgets/embed.js" onload="Tally.loadEmbeds()"></script>
+</body>
+</html>

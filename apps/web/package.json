@@ -1,0 +1,10 @@
+{
+  "name": "qvitto-web",
+  "private": true,
+  "type": "module",
+  "description": "Waitlist landing page and privacy policy (spec 018). Plain static files, no build step beyond copying.",
+  "scripts": {
+    "build": "node build.mjs dist",
+    "test": "node --test"
+  }
+}
