@@ -21,7 +21,7 @@ function pickUnambiguousCandidate(candidates) {
 }
 
 export async function attemptMatchForReceipt(receipt) {
-  let transaction = null;
+  let transaction;
 
   if (receipt.posReferenceId) {
     transaction = await prisma.transaction.findFirst({
@@ -58,7 +58,7 @@ export async function attemptMatchForReceipt(receipt) {
 }
 
 export async function attemptMatchForTransaction(transaction) {
-  let receipt = null;
+  let receipt;
 
   if (transaction.paymentReferenceId) {
     receipt = await prisma.receipt.findFirst({

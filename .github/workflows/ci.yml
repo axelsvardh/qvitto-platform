@@ -41,15 +41,64 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Lint
+        run: npm run lint --workspace services/api
       - name: Test
         run: npm test --workspace services/api
+
+  # Spec 016: every migration applies cleanly to an empty Postgres, and
+  # schema.prisma matches what the migrations build. Staging runs the same
+  # `prisma migrate deploy`, so a broken migration fails here first.
+  migrations:
+    name: Migrations
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: qvitto
+          POSTGRES_PASSWORD: qvitto-ci-only
+          POSTGRES_DB: qvitto
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U qvitto"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # Throwaway database inside this job. Not a secret.
+      DATABASE_URL: postgresql://qvitto:qvitto-ci-only@localhost:5432/qvitto
+      SHADOW_DATABASE_URL: postgresql://qvitto:qvitto-ci-only@localhost:5432/shadow
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Create the shadow database
+        run: psql "$DATABASE_URL" -c 'CREATE DATABASE shadow'
+      - name: Apply every migration to an empty database
+        working-directory: services/api
+        run: npx prisma migrate deploy
+      - name: Check schema.prisma matches the migrations
+        working-directory: services/api
+        run: |
+          if ! npx prisma migrate diff \
+              --from-migrations prisma/migrations \
+              --to-schema-datamodel prisma/schema.prisma \
+              --shadow-database-url "$SHADOW_DATABASE_URL" \
+              --exit-code; then
+            echo "::error::schema.prisma and the migrations disagree. Run 'npx prisma migrate dev --name <change>' in services/api and commit the new migration."
+            exit 1
+          fi
 
   # Claude opens PRs as the repo owner, and GitHub never notifies you about
   # your own actions. A mention from github-actions[bot] does reach the
   # GitHub app. Add any new check job to `needs` so this waits for it.
   ready-for-review:
     name: Ready for review
-    needs: [customer, api]
+    needs: [customer, api, migrations]
     if: github.event_name == 'pull_request' && !github.event.pull_request.draft
     runs-on: ubuntu-latest
     permissions:
