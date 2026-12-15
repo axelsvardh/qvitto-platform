@@ -1,6 +1,7 @@
 import { PrismaClient } from "@prisma/client";
 import braintree from "braintree";
 import { attemptMatchForTransaction } from "./matchingService.js";
+import { handleDuplicatePayment, internalError } from "./webhookHelpers.js";
 
 const prisma = new PrismaClient();
 
@@ -24,6 +25,7 @@ function getBraintreeGateway() {
 }
 
 export const handleBraintreeWebhook = async (req, res) => {
+  let ref;
   try {
     const gateway = getBraintreeGateway();
 
@@ -44,6 +46,7 @@ export const handleBraintreeWebhook = async (req, res) => {
     }
 
     const transaction = notification.transaction;
+    ref = transaction.id;
 
     // Braintree has no concept of a Qvitto user; this custom field must be
     // configured by hand in the Braintree control panel (named exactly
@@ -78,7 +81,7 @@ export const handleBraintreeWebhook = async (req, res) => {
       // the unique constraint on paymentReferenceId. Treat that as
       // already-processed success, not a failure.
       if (err.code === "P2002") {
-        return res.status(200).json({ received: true, duplicate: true });
+        return handleDuplicatePayment(prisma, res, transaction.id);
       }
       throw err;
     }
@@ -87,6 +90,6 @@ export const handleBraintreeWebhook = async (req, res) => {
 
     res.status(200).json({ received: true, matched: Boolean(matchResult) });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    internalError(res, "Braintree", ref, err);
   }
 };

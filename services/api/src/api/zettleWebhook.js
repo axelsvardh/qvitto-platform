@@ -1,4 +1,5 @@
 import { PrismaClient } from "@prisma/client";
+import { internalError } from "./webhookHelpers.js";
 
 const prisma = new PrismaClient();
 
@@ -88,6 +89,6 @@ export const handleZettleWebhook = async (req, res) => {
 
     res.status(201).json({ received: true, transaction: tx });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    internalError(res, "Zettle", req.body?.eventName, err);
   }
 };

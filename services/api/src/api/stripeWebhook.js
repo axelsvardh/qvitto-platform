@@ -1,10 +1,12 @@
 import { PrismaClient } from "@prisma/client";
 import { attemptMatchForTransaction } from "./matchingService.js";
 import { getStripeClient } from "../utils/stripeClient.js";
+import { handleDuplicatePayment, internalError } from "./webhookHelpers.js";
 
 const prisma = new PrismaClient();
 
 export const handleStripeWebhook = async (req, res) => {
+  let ref;
   try {
     const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
     if (!webhookSecret) {
@@ -31,6 +33,7 @@ export const handleStripeWebhook = async (req, res) => {
     }
 
     const paymentIntent = event.data.object;
+    ref = paymentIntent.id;
     const merchant = paymentIntent.metadata?.merchant;
 
     // A real card-present/card-not-present purchase has no reason to carry our
@@ -51,9 +54,12 @@ export const handleStripeWebhook = async (req, res) => {
           }
         }
       } catch (err) {
+        // Don't fall through to "card not linked": that would drop or
+        // misattribute the purchase for good. Ask Stripe to retry (spec 021, AC3).
         console.error(
           `Stripe webhook: fingerprint lookup failed for PaymentIntent ${paymentIntent.id}: ${err.message}`
         );
+        return res.status(503).json({ error: "Temporarily unavailable, retry later" });
       }
     }
 
@@ -94,7 +100,7 @@ export const handleStripeWebhook = async (req, res) => {
       // unique constraint on paymentReferenceId. Treat that as already-processed
       // success, not a failure, so Stripe doesn't keep retrying it.
       if (err.code === "P2002") {
-        return res.status(200).json({ received: true, duplicate: true });
+        return handleDuplicatePayment(prisma, res, paymentIntent.id);
       }
       throw err;
     }
@@ -103,6 +109,6 @@ export const handleStripeWebhook = async (req, res) => {
 
     res.status(200).json({ received: true, matched: Boolean(matchResult) });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    internalError(res, "Stripe", ref, err);
   }
 };
