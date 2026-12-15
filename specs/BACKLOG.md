@@ -26,6 +26,7 @@ Specs are per **feature**, not per app. One spec can touch several parts. Each t
 | 013 | Swedish translation | #15 |
 | 014 | Release flow and production firewalls (no spec yet) | #17 |
 | 015 | Software factory: spec gate, templates and process doc | #20 |
+| 017 | Start Claude from GitHub (`@claude`) | #24 |
 | — | Later: BankID, öppet köp from store data, export to bookkeeping | — |
 
 ## Board columns
