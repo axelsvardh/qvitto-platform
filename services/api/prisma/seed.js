@@ -1,6 +1,7 @@
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcrypt";
 import { categorizeMerchant } from "../src/api/retailerService.js";
+import { toOre } from "../src/utils/money.js";
 
 const prisma = new PrismaClient();
 
@@ -120,7 +121,7 @@ async function main() {
       data: {
         userId: user.id,
         merchant: r.merchant,
-        amount: r.amount,
+        amountOre: toOre(r.amount),
         currency: "SEK",
         timestamp: r.timestamp,
       },
@@ -129,8 +130,8 @@ async function main() {
     await prisma.receipt.create({
       data: {
         transactionId: tx.id,
-        total: r.amount,
-        vat: r.amount * 0.25,
+        totalOre: toOre(r.amount),
+        vatOre: Math.round(toOre(r.amount) * 0.25),
         source: "Seed Data",
         storeAddress: r.storeAddress,
         category: categorizeMerchant(r.merchant),
@@ -139,8 +140,8 @@ async function main() {
               create: r.items.map((item) => ({
                 itemName: item.itemName,
                 quantity: item.quantity,
-                unitPrice: item.unitPrice,
-                totalPrice: item.quantity * item.unitPrice,
+                unitPriceOre: toOre(item.unitPrice),
+                totalPriceOre: item.quantity * toOre(item.unitPrice),
               })),
             }
           : undefined,
