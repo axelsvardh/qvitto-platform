@@ -28,6 +28,10 @@ Specs are per **feature**, not per app. One spec can touch several parts. Each t
 | 015 | Software factory: spec gate, templates and process doc | #20 |
 | 016 | API lint, migration check and Dependabot | #22 |
 | 017 | Start Claude from GitHub (`@claude`) | #24 |
+| 018 | Waitlist landing page goes live | #32 |
+| 019 | Demand validation: survey and ad test | #33 |
+| 020 | Store amounts as integer öre | #34 |
+| 021 | Safe webhook retries | #35 |
 | — | Later: BankID, öppet köp from store data, export to bookkeeping | — |
 
 ## Board columns
