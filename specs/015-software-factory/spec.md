@@ -1,8 +1,8 @@
-# 014: Software factory
+# 015: Software factory
 
 Owner: Axel
 Areas: infra
-Issue: #TBD
+Issue: #20
 
 ## Why
 The loop (spec → build → CI → review → merge → staging) works, but only because Claude reads `CLAUDE.md` and remembers the rules. Nothing checks them. A PR without a spec, with the wrong title or without an issue link gets the same green CI as a good one. Every spec and PR is also shaped by hand, so they drift: the spec `Status:` lines are stale (001 says "ready for review" but is merged with no tasks done).

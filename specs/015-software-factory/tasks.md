@@ -1,4 +1,4 @@
-# 014: Tasks
+# 015: Tasks
 
 - [x] **T1 `[infra]` Gate logic and tests:** `tools/spec-gate/gate.mjs` and `gate.test.mjs`. *(AC1–AC5)*
 - [x] **T2 `[infra]` Gate workflow:** `run.mjs` and `.github/workflows/spec-gate.yml`. *(AC6, AC7)*

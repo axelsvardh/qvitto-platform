@@ -1,4 +1,4 @@
-// Spec 014: one test per AC that the gate logic covers.
+// Spec 015: one test per AC that the gate logic covers.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { checkPr, isTestFile } from "./gate.mjs";
@@ -12,18 +12,18 @@ function repo(files) {
   };
 }
 const fullSpec = {
-  "specs/014-software-factory/spec.md": SPEC,
-  "specs/014-software-factory/plan.md": "plan",
-  "specs/014-software-factory/tasks.md": "tasks",
+  "specs/015-software-factory/spec.md": SPEC,
+  "specs/015-software-factory/plan.md": "plan",
+  "specs/015-software-factory/tasks.md": "tasks",
 };
-const good = { title: "014: Software factory", body: "Closes #20", author: "axelsvardh", changedFiles: [], ...repo(fullSpec) };
+const good = { title: "015: Software factory", body: "Closes #20", author: "axelsvardh", changedFiles: [], ...repo(fullSpec) };
 
 test("a PR that follows every rule passes with no warnings", () => {
-  assert.deepEqual(checkPr(good), { errors: [], warnings: [], spec: "specs/014-software-factory" });
+  assert.deepEqual(checkPr(good), { errors: [], warnings: [], spec: "specs/015-software-factory" });
 });
 
 test("AC1: a title without the spec number fails and says why", () => {
-  for (const title of ["Software factory", "14: Software factory", "014 Software factory", "014:"]) {
+  for (const title of ["Software factory", "15: Software factory", "015 Software factory", "015:"]) {
     const { errors } = checkPr({ ...good, title });
     assert.equal(errors.length, 1, title);
     assert.match(errors[0], /must start with the spec number/);
@@ -36,13 +36,13 @@ test("AC2: a missing spec folder fails", () => {
 });
 
 test("AC2: a spec folder missing plan.md or tasks.md fails and names them", () => {
-  const { errors } = checkPr({ ...good, ...repo({ "specs/014-software-factory/spec.md": SPEC }) });
+  const { errors } = checkPr({ ...good, ...repo({ "specs/015-software-factory/spec.md": SPEC }) });
   assert.equal(errors.length, 1);
   assert.match(errors[0], /missing plan\.md, tasks\.md/);
 });
 
 test("AC2: two folders with the same number fail", () => {
-  const { errors } = checkPr({ ...good, ...repo({ ...fullSpec, "specs/014-other/spec.md": SPEC }) });
+  const { errors } = checkPr({ ...good, ...repo({ ...fullSpec, "specs/015-other/spec.md": SPEC }) });
   assert.match(errors[0], /More than one spec folder/);
 });
 
@@ -73,11 +73,11 @@ test("AC4: no warning when every AC has a test", () => {
 });
 
 test("AC4: no warning when the PR changes no test files", () => {
-  assert.deepEqual(checkPr({ ...good, changedFiles: ["specs/014-software-factory/spec.md"] }).warnings, []);
+  assert.deepEqual(checkPr({ ...good, changedFiles: ["specs/015-software-factory/spec.md"] }).warnings, []);
 });
 
 test("AC5: revert and Dependabot PRs skip the spec rules", () => {
-  assert.deepEqual(checkPr({ ...good, title: 'Revert "014: Software factory"', body: "" }).errors, []);
+  assert.deepEqual(checkPr({ ...good, title: 'Revert "015: Software factory"', body: "" }).errors, []);
   assert.deepEqual(checkPr({ ...good, title: "Bump vitest from 3.0 to 3.1", body: "", author: "dependabot[bot]" }).errors, []);
 });
 
@@ -90,5 +90,5 @@ test("test files are recognised by folder or by .test suffix", () => {
   assert.ok(isTestFile("apps/customer/__tests__/smoke.test.js"));
   assert.ok(isTestFile("tools/spec-gate/gate.test.mjs"));
   assert.ok(!isTestFile("services/api/src/app.js"));
-  assert.ok(!isTestFile("specs/014-software-factory/tasks.md"));
+  assert.ok(!isTestFile("specs/015-software-factory/tasks.md"));
 });

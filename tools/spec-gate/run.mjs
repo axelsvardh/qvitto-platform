@@ -1,4 +1,4 @@
-// CI wrapper for gate.mjs. PR text comes in through env vars only (spec 014 AC7).
+// CI wrapper for gate.mjs. PR text comes in through env vars only (spec 015 AC7).
 import { execFileSync } from "node:child_process";
 import { appendFileSync, existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { checkPr } from "./gate.mjs";

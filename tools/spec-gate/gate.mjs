@@ -1,4 +1,4 @@
-// Spec 014: the rules from CLAUDE.md that CI can check on every PR.
+// Spec 015: the rules from CLAUDE.md that CI can check on every PR.
 // Pure function, so it can be tested without GitHub. See run.mjs for the CI wrapper.
 
 const TITLE = /^(\d{3}): \S/;
@@ -31,7 +31,7 @@ export function checkPr({ title = "", body = "", author = "", changedFiles = [],
   // AC1
   const match = TITLE.exec(title);
   if (!match) {
-    errors.push(`The PR title must start with the spec number, like "014: Software factory". Got: "${title}".`);
+    errors.push(`The PR title must start with the spec number, like "015: Software factory". Got: "${title}".`);
     return { errors, warnings };
   }
   const number = match[1];

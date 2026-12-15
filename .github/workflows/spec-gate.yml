@@ -1,4 +1,4 @@
-# Spec 014: fail a PR that skips a station of the spec-driven loop (see docs/factory.md).
+# Spec 015: fail a PR that skips a station of the spec-driven loop (see docs/factory.md).
 # Separate from CI so editing a PR description reruns only this, not the app tests.
 name: Spec gate
 
