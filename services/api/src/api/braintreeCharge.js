@@ -2,6 +2,7 @@ import crypto from "crypto";
 import { PrismaClient } from "@prisma/client";
 import { categorizeMerchant } from "./retailerService.js";
 import { braintreeGraphqlRequest } from "../utils/braintreeGraphqlClient.js";
+import { toOre, withKronor } from "../utils/money.js";
 
 const prisma = new PrismaClient();
 
@@ -49,8 +50,8 @@ export const chargeReader = async (req, res) => {
 
     const receipt = await prisma.receipt.create({
       data: {
-        total: amount,
-        vat: amount * 0.25,
+        totalOre: toOre(amount),
+        vatOre: Math.round(toOre(amount) * 0.25),
         source: "Braintree In-Person",
         merchant: merchant || "Unknown (Braintree In-Person)",
         currency,
@@ -68,8 +69,8 @@ export const chargeReader = async (req, res) => {
               create: lineItems.map((item) => ({
                 itemName: item.itemName,
                 quantity: item.quantity,
-                unitPrice: item.unitPrice,
-                totalPrice: item.quantity * item.unitPrice,
+                unitPriceOre: toOre(item.unitPrice),
+                totalPriceOre: item.quantity * toOre(item.unitPrice),
               })),
             }
           : undefined,
@@ -112,10 +113,10 @@ export const chargeReader = async (req, res) => {
         { "Idempotency-Key": crypto.randomUUID() }
       );
     } catch (err) {
-      return res.status(502).json({ error: err.message, receipt });
+      return res.status(502).json({ error: err.message, receipt: withKronor(receipt) });
     }
 
-    res.status(201).json({ receipt, chargeResult });
+    res.status(201).json({ receipt: withKronor(receipt), chargeResult });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

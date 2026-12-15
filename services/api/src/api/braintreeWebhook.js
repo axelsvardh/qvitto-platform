@@ -1,6 +1,7 @@
 import { PrismaClient } from "@prisma/client";
 import braintree from "braintree";
 import { attemptMatchForTransaction } from "./matchingService.js";
+import { toOre } from "../utils/money.js";
 
 const prisma = new PrismaClient();
 
@@ -65,9 +66,9 @@ export const handleBraintreeWebhook = async (req, res) => {
         data: {
           userId,
           merchant: `Braintree merchant account ${transaction.merchantAccountId || "unknown"}`,
-          // Braintree's amount is already a decimal string in major units,
-          // unlike Stripe's integer minor-units convention — do not divide by 100.
-          amount: parseFloat(transaction.amount),
+          // Braintree's amount is a decimal string in kronor, unlike Stripe's
+          // integer minor units.
+          amountOre: toOre(transaction.amount),
           currency: transaction.currencyIsoCode.toUpperCase(),
           timestamp: new Date(transaction.createdAt),
           paymentReferenceId: transaction.id,

@@ -2,6 +2,7 @@ import { PrismaClient } from "@prisma/client";
 import { categorizeMerchant } from "./retailerService.js";
 import { sendPushNotification } from "../utils/pushNotifications.js";
 import { attemptMatchForTransaction } from "./matchingService.js";
+import { formatAmount, toOre, withKronor } from "../utils/money.js";
 const prisma = new PrismaClient();
 
 export const getAllTransactions = async (req, res) => {
@@ -10,7 +11,7 @@ export const getAllTransactions = async (req, res) => {
       where: { userId: req.user.userId },
       include: { receipt: { include: { items: true } } },
     });
-    res.json(transactions);
+    res.json(withKronor(transactions));
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -21,8 +22,9 @@ export const createTransaction = async (req, res) => {
   const userId = req.user.userId;
 
   try {
+    const amountOre = toOre(amount);
     const tx = await prisma.transaction.create({
-      data: { userId, merchant, amount, currency, timestamp: new Date() },
+      data: { userId, merchant, amountOre, currency, timestamp: new Date() },
     });
 
     // 🔹 Hämta användaren och skicka notisen här 👇
@@ -30,10 +32,10 @@ export const createTransaction = async (req, res) => {
     await sendPushNotification(
       user?.pushToken,
       "Nytt kvitto mottaget",
-      `${merchant} – ${amount.toFixed(2)} ${currency}`
+      `${merchant} – ${formatAmount(amountOre, currency)}`
     );
 
-    res.json(tx);
+    res.json(withKronor(tx));
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
@@ -43,16 +45,17 @@ export const createTransaction = async (req, res) => {
 export const bankWebhook = async (req, res) => {
   try {
     const { userId, merchant, amount, currency } = req.body;
+    const amountOre = toOre(amount);
 
     const tx = await prisma.transaction.create({
-      data: { userId, merchant, amount, currency, timestamp: new Date() },
+      data: { userId, merchant, amountOre, currency, timestamp: new Date() },
     });
 
     const receipt = await prisma.receipt.create({
       data: {
         transactionId: tx.id,
-        total: amount,
-        vat: amount * 0.25,
+        totalOre: amountOre,
+        vatOre: Math.round(amountOre * 0.25),
         source: "Simulated Bank",
         category: categorizeMerchant(merchant),
       },
@@ -63,10 +66,10 @@ export const bankWebhook = async (req, res) => {
     await sendPushNotification(
       user?.pushToken,
       "Nytt kvitto mottaget",
-      `${merchant} – ${amount.toFixed(2)} ${currency}`
+      `${merchant} – ${formatAmount(amountOre, currency)}`
     );
 
-    res.status(201).json({ tx, receipt });
+    res.status(201).json(withKronor({ tx, receipt }));
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -81,7 +84,7 @@ export const pspWebhook = async (req, res) => {
       data: {
         userId,
         merchant,
-        amount,
+        amountOre: toOre(amount),
         currency,
         timestamp: new Date(timestamp),
         paymentReferenceId: referenceId ?? null,
@@ -90,7 +93,7 @@ export const pspWebhook = async (req, res) => {
 
     const matchResult = await attemptMatchForTransaction(tx);
 
-    res.status(201).json({ transaction: tx, matched: Boolean(matchResult) });
+    res.status(201).json({ transaction: withKronor(tx), matched: Boolean(matchResult) });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }

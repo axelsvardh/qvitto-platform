@@ -1,5 +1,6 @@
 import { PrismaClient } from "@prisma/client";
 import { sendPushNotification } from "../utils/pushNotifications.js";
+import { formatAmount } from "../utils/money.js";
 
 const prisma = new PrismaClient();
 
@@ -10,7 +11,7 @@ async function notifyMatch(transaction) {
   await sendPushNotification(
     user?.pushToken,
     "Nytt kvitto mottaget",
-    `${transaction.merchant} – ${transaction.amount.toFixed(2)} ${transaction.currency}`
+    `${transaction.merchant} – ${formatAmount(transaction.amountOre, transaction.currency)}`
   );
 }
 
@@ -34,7 +35,7 @@ export async function attemptMatchForReceipt(receipt) {
     const candidates = await prisma.transaction.findMany({
       where: {
         receipt: { is: null },
-        amount: receipt.total,
+        amountOre: receipt.totalOre,
         currency: receipt.currency,
         timestamp: {
           gte: new Date(receipt.timestamp.getTime() - MATCH_WINDOW_MS),
@@ -71,7 +72,7 @@ export async function attemptMatchForTransaction(transaction) {
     const candidates = await prisma.receipt.findMany({
       where: {
         transactionId: null,
-        total: transaction.amount,
+        totalOre: transaction.amountOre,
         currency: transaction.currency,
         timestamp: {
           gte: new Date(transaction.timestamp.getTime() - MATCH_WINDOW_MS),

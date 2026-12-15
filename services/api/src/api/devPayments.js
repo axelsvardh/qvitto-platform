@@ -2,6 +2,7 @@ import { PrismaClient } from "@prisma/client";
 import { getStripeClient } from "../utils/stripeClient.js";
 import { categorizeMerchant } from "./retailerService.js";
 import { attemptMatchForReceipt } from "./matchingService.js";
+import { toOre } from "../utils/money.js";
 import {
   CATALOG_CATEGORIES,
   generateItems,
@@ -44,7 +45,7 @@ export const createTestPayment = async (req, res) => {
     const stripe = getStripeClient();
 
     const paymentIntent = await stripe.paymentIntents.create({
-      amount: Math.round(amountNumber * 100),
+      amount: toOre(amountNumber),
       currency: "sek",
       payment_method_types: ["card"],
       payment_method: "pm_card_visa",
@@ -58,8 +59,8 @@ export const createTestPayment = async (req, res) => {
     if (items?.length) {
       receipt = await prisma.receipt.create({
         data: {
-          total: amountNumber,
-          vat: amountNumber * 0.25,
+          totalOre: toOre(amountNumber),
+          vatOre: Math.round(toOre(amountNumber) * 0.25),
           source: "Dev Test Payment",
           merchant,
           currency: "SEK",
@@ -70,8 +71,8 @@ export const createTestPayment = async (req, res) => {
             create: items.map((item) => ({
               itemName: item.itemName,
               quantity: item.quantity,
-              unitPrice: item.unitPrice,
-              totalPrice: item.quantity * item.unitPrice,
+              unitPriceOre: toOre(item.unitPrice),
+              totalPriceOre: item.quantity * toOre(item.unitPrice),
             })),
           },
         },

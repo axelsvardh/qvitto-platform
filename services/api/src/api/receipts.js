@@ -1,6 +1,7 @@
 import { PrismaClient } from "@prisma/client";
 import { categorizeMerchant } from "./retailerService.js";
 import { attemptMatchForReceipt } from "./matchingService.js";
+import { toOre, withKronor } from "../utils/money.js";
 
 const prisma = new PrismaClient();
 
@@ -9,10 +10,11 @@ export const submitPosReceipt = async (req, res) => {
   try {
     const { merchant, amount, currency, timestamp, referenceId, storeAddress, items } = req.body;
 
+    const totalOre = toOre(amount);
     const receipt = await prisma.receipt.create({
       data: {
-        total: amount,
-        vat: amount * 0.25,
+        totalOre,
+        vatOre: Math.round(totalOre * 0.25),
         source: "POS Simulator",
         merchant,
         currency,
@@ -25,8 +27,8 @@ export const submitPosReceipt = async (req, res) => {
               create: items.map((item) => ({
                 itemName: item.itemName,
                 quantity: item.quantity,
-                unitPrice: item.unitPrice,
-                totalPrice: item.quantity * item.unitPrice,
+                unitPriceOre: toOre(item.unitPrice),
+                totalPriceOre: item.quantity * toOre(item.unitPrice),
               })),
             }
           : undefined,
@@ -35,7 +37,7 @@ export const submitPosReceipt = async (req, res) => {
 
     const matchResult = await attemptMatchForReceipt(receipt);
 
-    res.status(201).json({ receipt, matched: Boolean(matchResult) });
+    res.status(201).json({ receipt: withKronor(receipt), matched: Boolean(matchResult) });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
