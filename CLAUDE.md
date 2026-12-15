@@ -10,12 +10,14 @@ Qvitto is a Swedish digital receipt platform. A customer pays by card in a store
 - `specs/`: source of truth. Read `constitution.md` and `glossary.md` before any work. `BACKLOG.md` lists all specs.
 
 ## How we work (spec-driven)
+The whole loop is on one page in `docs/factory.md`. CI enforces the PR rules with the `Spec gate` check.
+
 0. Tickets live on the [Qvitto board](https://github.com/users/axelsvardh/projects/1), one issue per spec. "Next ticket" means the top card in **Ready** (highest priority first). Move a card to **In progress** when starting and to **In review** when the PR is open with green CI. A new spec gets a new issue on the board and a row in `specs/BACKLOG.md`.
-1. No spec, no PR. Every change comes from `specs/NNN-name/` (`spec.md`, `plan.md`, `tasks.md`).
+1. No spec, no PR. Every change comes from `specs/NNN-name/` (`spec.md`, `plan.md`, `tasks.md`). Start a new spec by copying `specs/_template/`. Status lives on the board only, so specs have no `Status:` line.
 2. Work through `tasks.md` in order and tick tasks off in the same PR.
 3. Every acceptance criterion gets a test named after it (`AC3: ...`).
 4. Only open a PR when lint and all tests pass locally. CI must be green too.
-5. One PR per spec. The title is `NNN: <spec title>`, the body links the issue (`Closes #N`) and lists the ACs with how each is tested.
+5. One PR per spec. The title is `NNN: <spec title>`, the body links the issue (`Closes #N`) and lists the ACs with how each is tested. Use the PR template.
 6. Claude opens PRs as **axelsvardh**, so GitHub can't request a review; CI's ready-for-review mention notifies Axel instead. Never merge a PR yourself.
 7. If the spec and the code disagree, stop and ask. Don't silently change the spec.
 

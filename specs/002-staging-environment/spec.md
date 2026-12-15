@@ -1,6 +1,5 @@
 # 002: Staging environment
 
-Status: READY FOR REVIEW (open questions answered 2026-11-04, approved when the PR is merged)
 Owner: Axel
 Areas: infra, api, customer
 Depends on: 010. The API must not be public until `GET /api/users`, the password-hash responses and the fallback secrets are gone. (This used to say 001. Those fixes moved to 010, so 001 no longer blocks staging.)
