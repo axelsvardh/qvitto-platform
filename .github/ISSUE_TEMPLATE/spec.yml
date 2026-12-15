@@ -1,0 +1,32 @@
+name: New spec
+description: An idea that should become a spec. Claude turns it into specs/NNN-name/.
+title: "NNN: "
+labels: []
+body:
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+      description: What's wrong today, and who feels it?
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What's true when this is done?
+    validations:
+      required: true
+  - type: dropdown
+    id: areas
+    attributes:
+      label: Areas
+      multiple: true
+      options: [customer, business, web, api, infra]
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else
+      description: Links, screenshots, out of scope, open questions.

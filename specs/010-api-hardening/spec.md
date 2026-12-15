@@ -1,6 +1,5 @@
 # 010: API hardening before staging
 
-Status: READY FOR REVIEW (approved when the PR is merged)
 Owner: Axel
 Areas: api, infra
 

@@ -1,6 +1,5 @@
 # 003: Stay signed in
 
-Status: READY FOR REVIEW (approved when the PR is merged)
 Owner: Axel
 Areas: customer
 

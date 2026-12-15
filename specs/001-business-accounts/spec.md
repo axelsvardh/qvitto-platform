@@ -1,6 +1,5 @@
 # 001: Business accounts and store access
 
-Status: READY FOR REVIEW (open questions answered 2026-10-16, approved when the PR is merged)
 Owner: Axel
 
 ## Why

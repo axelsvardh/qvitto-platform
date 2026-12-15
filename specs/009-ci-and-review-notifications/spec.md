@@ -1,6 +1,5 @@
 # 009: CI and review notifications
 
-Status: READY FOR REVIEW (approved when the PR is merged)
 Owner: Axel
 Areas: infra
 

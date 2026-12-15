@@ -11,3 +11,5 @@ Monorepo for the Qvitto digital receipt platform.
 | `specs` | Constitution, glossary and feature specs (spec-driven development) |
 
 Install everything from the root with `npm install`.
+
+How we build features (spec → PR → review → staging): [`docs/factory.md`](docs/factory.md).
