@@ -18,7 +18,7 @@ The server **refuses to start** without these, and there are no defaults:
 
 Generate each one with `openssl rand -hex 32`, and use different values in every environment.
 
-Everything else in the template is optional. Each integration (Braintree, Stripe, Zettle) answers with an error until its secret is set.
+Everything else in the template is optional. Each integration (Braintree, Stripe, Zettle, Tally) answers with an error until its secret is set.
 
 `ENABLE_DEV_ENDPOINTS=true` turns on the test-payment and simulated bank feed endpoints, which need `POS_API_KEY`. Keep it off anywhere public.
 
@@ -41,6 +41,8 @@ BRAINTREE_GRAPHQL_URL=
 STRIPE_SECRET_KEY=
 STRIPE_WEBHOOK_SECRET=
 ZETTLE_WEBHOOK_SHARED_SECRET=
+# Signing secret of the waitlist form's Tally webhook (spec 022).
+TALLY_SIGNING_SECRET=
 
 # Dev-only endpoints (test payments, simulated bank feed). Never on anywhere public.
 ENABLE_DEV_ENDPOINTS=false
