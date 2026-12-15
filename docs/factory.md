@@ -17,6 +17,9 @@ Idea ─▶ Spec draft ─▶ Ready ─▶ In progress ─▶ In review ─▶ D
 | **Done** | automatic | The issue closes, the card moves. | — |
 | **Staging** | automatic | `Deploy staging` runs after green CI on `main`: API to Render, web build to GitHub Pages. | `/health` reports the new commit. |
 
+## Starting work from your phone
+Write `@claude ...` in a comment on an issue or PR, in the GitHub app or on the web. For example, on a card in **Ready**: `@claude implement this spec`. Claude runs in GitHub Actions (`.github/workflows/claude.yml`), follows `CLAUDE.md`, pushes a branch and answers in the thread. Only the repo owner can trigger it.
+
 ## What CI checks on every PR
 - **Customer app:** lint and tests (`.github/workflows/ci.yml`).
 - **API:** tests.
