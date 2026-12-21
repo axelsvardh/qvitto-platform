@@ -47,7 +47,7 @@ jobs:
             echo "::error::Add the CLAUDE_CODE_OAUTH_TOKEN (from 'claude setup-token') or ANTHROPIC_API_KEY secret under Settings → Secrets and variables → Actions. See specs/017-claude-from-github/plan.md."
             exit 1
           fi
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 1
       - name: Run Claude Code
